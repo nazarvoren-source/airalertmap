@@ -79,7 +79,7 @@ GitHub Actions: `.github/workflows/android.yml` собирает APK на Ubuntu
 
 В UI: «Скачать APK» → «GitHub + сборка». Создайте classic PAT с `repo` и `workflow`, введите имя репозитория и токен. Сервер создаст публичный репозиторий, загрузит исходники, исключит `.env`, `node_modules`, ключи и логи, затем запустит workflow. Токен не сохраняется.
 
-GitHub Releases — бесплатный публичный хостинг APK. Для веб-сервера нужен HTTPS-хостинг с Node.js и PostgreSQL; GitHub Pages не запускает backend. После деплоя укажите публичный URL в Android-приложении.
+GitHub Releases — бесплатный публичный хостинг APK. Для веб-сервера нужен HTTPS-хостинг с Node.js и PostgreSQL; GitHub Pages не запускает backend. После деплоя адрес сервера уже вшит в сборку — приложение открывает карту само, вводить ничего не нужно.
 
 ## Проверки
 

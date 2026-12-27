@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>AirGuard — офлайн-карта</title>
+<link rel="stylesheet" href="leaflet.css">
+<style>
+  html,body{margin:0;height:100%;background:#0b111b;color:#e8eefb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #map{position:absolute;inset:0;background:#14181d}
+  .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) saturate(.45) brightness(.9) contrast(.85)}
+  .bar{position:absolute;left:12px;right:12px;top:12px;z-index:1000;display:flex;gap:10px;align-items:center;background:#101b29ee;border:1px solid #2b3d55;border-radius:10px;padding:10px 12px}
+  .bar strong{font-size:15px}
+  .bar span{font-size:11px;color:#9db4d5}
+  .bar a{margin-left:auto;flex-shrink:0;background:#3478f6;color:#fff;text-decoration:none;font-size:12px;font-weight:600;border-radius:7px;padding:8px 11px}
+  .note{position:absolute;left:12px;bottom:12px;z-index:1000;background:#101b29ee;border:1px solid #6d5220;color:#ffe08a;border-radius:8px;padding:8px 11px;font-size:11px;max-width:78%}
+  .origin-label span,.dist span{display:inline-block;font-size:10px;color:#ffd9a8;background:#1a1509d9;border:1px solid #6d5220;border-radius:5px;padding:2px 6px;white-space:nowrap}
+  .origin-label span{color:#ffb3ad;background:#1a1216d9;border-color:#7d2b26}
+  .leaflet-control-attribution{background:#101b29cc!important;color:#7f93ad!important;font-size:9px}
+</style>
+</head>
+<body>
+<div class="bar"><div><strong>AIRGUARD.</strong><br><span>Офлайн-режим · демонстрационные данные</span></div><a href="airguard://retry">Онлайн-карта</a></div>
+<div id="map"></div>
+<div class="note">Сервер недоступен, показана встроенная демо-карта. Это не реальные данные — не используйте для безопасности.</div>
+<script src="leaflet.js"></script>
+<script>
+// Built-in demonstration events (same demo set as the web app). Shown only when the server is unreachable.
+var EVENTS = [
+ {region:"Ростовская область",city:"Ростов-на-Дону",lat:47.2357,lon:39.7015,type:"drone",status:"confirmed",conf:100,origin:{lat:47.9,lon:38.6,label:"со стороны границы"},track:[[47.9,38.6],[47.6,39.1],[47.2357,39.7015]]},
+ {region:"Белгородская область",city:"Белгород",lat:50.5952,lon:36.5873,type:"drone_destroyed",status:"confirmed",conf:100,destroyed:true,label:"Сбит ПВО",track:[[50.9,36.2],[50.5952,36.5873]]},
+ {region:"Краснодарский край",city:"Краснодар",lat:45.0355,lon:38.9753,type:"drone",status:"confirmed",conf:94,track:[[45.6,38.3],[45.3,38.6],[45.0355,38.9753]]},
+ {region:"Курская область",city:"Курск",lat:51.7304,lon:36.1926,type:"alert",status:"probable",conf:90},
+ {region:"Брянская область",city:"Брянск",lat:53.2434,lon:34.3634,type:"drone",status:"probable",conf:70},
+ {region:"Воронежская область",city:"Воронеж",lat:51.672,lon:39.1843,type:"missile",status:"confirmed",conf:99},
+ {region:"Смоленская область",city:"Смоленск",lat:54.7818,lon:32.0401,type:"drone_destroyed",status:"confirmed",conf:97,destroyed:true,label:"Взрыв БПЛА",track:[[55.1,31.4],[54.7818,32.0401]]},
+ {region:"Московская область",city:"Подмосковье",lat:55.5,lon:37.5,type:"drone",status:"confirmed",conf:100,track:[[55.9,36.6],[55.7,37.0],[55.5,37.5]]},
+ {region:"Волгоградская область",city:"Волгоград",lat:48.708,lon:44.5133,type:"all_clear",status:"confirmed",conf:100}
+];
+var map = L.map("map",{zoomControl:true}).setView([50.0,37.5],5);
+var yandex = L.tileLayer("https://core-renderer-tiles.maps.yandex.net/tiles?l=map&v=4.2.1&x={x}&y={y}&z={z}&scale=1&lang=ru_RU&projection=web_mercator",{attribution:"© Яндекс",maxZoom:19});
+var osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:19});
+var errors = 0;
+yandex.on("tileerror",function(){ if(++errors===3){ map.removeLayer(yandex); osm.addTo(map); } });
+yandex.addTo(map);
+
+function hav(a,b){var r=function(n){return n*Math.PI/180},d=Math.sin(r(b[0]-a[0])/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(r(b[1]-a[1])/2)**2;return 6371*2*Math.asin(Math.min(1,Math.sqrt(d)));}
+function dist(path){return path.slice(1).reduce(function(s,p,i){return s+hav(path[i],p)},0);}
+
+EVENTS.forEach(function(e){
+  var pos=[e.lat,e.lon];
+  if(e.track && e.track.length>1){
+    L.polyline(e.track,{color:e.destroyed?"#8B0000":"#FF3B30",weight:10,opacity:.16,lineCap:"round"}).addTo(map);
+    L.polyline(e.track,{color:e.destroyed?"#8B0000":"#FF3B30",weight:2.4,opacity:.9,dashArray:e.destroyed?"8,8":null}).addTo(map);
+    var origin=e.origin?[e.origin.lat,e.origin.lon]:e.track[0];
+    L.marker(origin,{icon:L.divIcon({className:"origin-label",html:"<span>"+(e.origin?e.origin.label:"первая точка трека")+"</span>",iconSize:[150,18]}),interactive:false}).addTo(map);
+    L.marker(pos,{icon:L.divIcon({className:"dist",html:"<span>Пройдено: "+Math.round(dist(e.track))+" км</span>",iconSize:[130,16],iconAnchor:[-16,-6]}),interactive:false}).addTo(map);
+  }
+  if(e.destroyed){
+    L.circle(pos,{radius:350,color:"#FF0000",weight:2,fillColor:"#FF0000",fillOpacity:.18}).addTo(map);
+    L.marker(pos,{icon:L.divIcon({className:"",html:'<img src="explosion.svg" width="52" height="52" alt="">',iconSize:[52,52],iconAnchor:[26,26]}),zIndexOffset:900}).addTo(map)
+      .bindPopup("<b>"+e.label+"</b><br>"+e.region+"<br>Демо-данные");
+  } else if(e.type==="drone"){
+    L.marker(pos,{icon:L.divIcon({className:"",html:'<img src="plane.svg" width="48" height="48" alt="">',iconSize:[48,48],iconAnchor:[24,24]}),zIndexOffset:1000}).addTo(map)
+      .bindPopup("<b>БПЛА · "+e.city+"</b><br>"+e.region+"<br>Уверенность "+e.conf+"% · демо");
+  } else {
+    var color=e.type==="missile"?"#b592ff":e.type==="all_clear"?"#43d7a0":"#f06a77";
+    L.circleMarker(pos,{radius:e.status==="confirmed"?10:8,color:color,weight:2,fillColor:color,fillOpacity:e.status==="confirmed"?.55:.2,dashArray:e.status==="confirmed"?null:"4 4"}).addTo(map)
+      .bindPopup("<b>"+e.city+"</b><br>"+e.region+"<br>Уверенность "+e.conf+"% · демо");
+  }
+});
+</script>
+</body>
+</html>

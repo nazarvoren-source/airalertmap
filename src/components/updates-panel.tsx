@@ -4,7 +4,7 @@ import { RefreshCw, Download, Eye, EyeOff, Copy, Check, ExternalLink, KeyRound, 
 import { Modal } from "./ui";
 import { authHeaders, describeRelease, errorMessage, isReleaseNewer, releasePage } from "@/lib/github-updates";
 
-const CURRENT_VERSION = "2.0.1";
+const CURRENT_VERSION = "2.1.0";
 // Owner/repo default; overridable in Settings so any fork can serve its own releases.
 const DEFAULT_OWNER = process.env.NEXT_PUBLIC_GITHUB_OWNER ?? "";
 const DEFAULT_REPO = process.env.NEXT_PUBLIC_GITHUB_REPO ?? "";

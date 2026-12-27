@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-export const APK_VERSION = "2.0.1";
+export const APK_VERSION = "2.1.0";
 export const APK_NAME = "AirAlertMap-debug.apk";
 const API = process.env.GITHUB_API_URL ?? "https://api.github.com";
 const UPLOADS = process.env.GITHUB_UPLOAD_URL ?? "https://uploads.github.com";
@@ -59,7 +59,7 @@ export async function publishRepository(token: string | undefined, name: string,
   const tag = `v${APK_VERSION}`;
   const release = (await missing(gh(`${base}/releases/tags/${tag}`))) ?? await gh(`${base}/releases`, "POST", {
     tag_name: tag, target_commitish: branch, name: `AirAlertMap ${tag}`,
-    body: "Android 8.0+. Скачайте APK, разрешите установку и укажите HTTPS-адрес вашего сервера.",
+    body: "Android 8.0+. Скачайте APK, разрешите установку и откройте приложение — карта загрузится сама, ничего вводить не нужно.",
   });
   for (const asset of release.assets ?? []) if (asset.name === APK_NAME) await gh(`${base}/releases/assets/${asset.id}`, "DELETE");
   const asset = await gh(`${UPLOADS}${base}/releases/${release.id}/assets?name=${APK_NAME}`, "POST", undefined, apk);
