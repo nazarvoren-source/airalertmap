@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><string name="app_name">AirGuard</string><string name="subtitle">Карта воздушных тревог Украины</string><string name="connect">Подключиться</string><string name="server_hint">https://ваш-сервер.example</string><string name="server_label">Адрес вашего AirGuard сервера</string><string name="privacy">Токены не хранятся в приложении. Данные передаются по HTTPS.</string><string name="disclaimer">Не заменяет официальные оповещения. Следуйте инструкциям местных властей.</string></resources>

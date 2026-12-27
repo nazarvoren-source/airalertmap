@@ -1,0 +1,47 @@
+name: Release APK
+on:
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: Public HTTPS URL of your AirGuard server
+        required: false
+        type: string
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Install dependencies and build frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Sync mobile assets
+        run: |
+          mkdir -p mobile/public
+          cp -r public/assets mobile/public/ 2>/dev/null || true
+          cp src/data/*.json mobile/public/ 2>/dev/null || true
+      - name: Build Android APK
+        env:
+          AIRGUARD_BASE_URL: ${{ inputs.server_url }}
+        run: gradle -p android assembleDebug --no-daemon
+      - name: Prepare asset
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk AirAlertMap-debug.apk
+      - name: Backend tests
+        run: |
+          python3 -m pip install --break-system-packages -r backend/requirements.txt
+          cd backend && PYTHONPATH=. python3 -m unittest discover -s tests -t .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirAlertMap-debug
+          path: AirAlertMap-debug.apk

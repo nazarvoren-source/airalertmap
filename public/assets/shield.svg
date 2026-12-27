@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="s-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2b6c58"/><stop offset="55%" stop-color="#163d33"/><stop offset="100%" stop-color="#0b211c"/>
+    </linearGradient>
+    <filter id="s-glow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .shimmer { animation: shimmer 2.4s ease-in-out infinite; }
+      @keyframes shimmer { 0%,100% { opacity:.55 } 50% { opacity:1 } }
+    *{animation:none!important}</style>
+  </defs>
+  <g filter="url(#s-glow)">
+    <path d="M32 6 L54 14 V31 C54 44 45 53 32 58 C19 53 10 44 10 31 V14 Z" fill="#050c0a" stroke="#43d7a0" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M32 9.5 L50.5 16.5 V31 C50.5 42.3 42.7 50.3 32 54.8 C21.3 50.3 13.5 42.3 13.5 31 V16.5 Z" fill="url(#s-body)" stroke="#7fe8bf" stroke-width=".8"/>
+    <path class="shimmer" d="M32 9.5 L50.5 16.5 V31 C50.5 42.3 42.7 50.3 32 54.8 Z" fill="#43d7a0" opacity=".12"/>
+    <!-- radar arc -->
+    <path d="M19 31 A13 13 0 0 1 45 31" fill="none" stroke="#7fe8bf" stroke-width="1.6" opacity=".8"/>
+    <path d="M23 31 A9 9 0 0 1 41 31" fill="none" stroke="#43d7a0" stroke-width="1.2" opacity=".6"/>
+    <circle cx="32" cy="31" r="2.4" fill="#c8ffe9"/>
+    <path d="M32 31 L42 22" stroke="#c8ffe9" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- check mark -->
+    <path d="M23 41 L29 47 L42 33" fill="none" stroke="#c8ffe9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

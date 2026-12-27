@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.local
+.env.production
+*.log
+android-local
+android/.gradle
+android/app/build
+__pycache__
+test-results
+playwright-report

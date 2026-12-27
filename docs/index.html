@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirAlertMap — карта воздушных угроз России</title>
+<style>
+:root{--bg:#0b111b;--panel:#121e2f;--border:#2b3c55;--text:#edf3fc;--muted:#93a8c6;--red:#f06a77;--blue:#4b8dff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:840px;margin:0 auto;padding:38px 22px 60px}
+h1{font-size:34px;letter-spacing:-1px;margin:0 0 8px}
+p{color:var(--muted)}
+.badge{display:inline-block;font-size:11px;letter-spacing:1px;background:#16233a;border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:#a9caff}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;margin:22px 0}
+button,a.btn{display:inline-flex;gap:9px;align-items:center;background:#3478f6;border:1px solid #528fff;color:#fff;text-decoration:none;font-weight:600;border-radius:9px;padding:13px 18px;font-size:15px}
+a.btn.secondary{background:#16233a;border-color:#2f4568;color:#c8dcf8}
+ol{padding-left:20px}li{margin:7px 0;color:var(--muted)}
+code{background:#16233a;padding:2px 6px;border-radius:5px;color:#a9caff;font-size:13px}
+.warn{border-color:#6d5220;background:#231f14;color:#ffe08a;font-size:13px}
+#meta{font-size:13px;color:#c8dcf8;margin-top:10px}
+img{max-width:100%;border-radius:10px;border:1px solid var(--border)}
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">ANDROID 8.0+ · MVP 2.0.0</span>
+  <h1>AirAlertMap</h1>
+  <p>Карта воздушных угроз и дронов над территорией России: мультиисточниковый консенсус, приоритетные приграничные регионы, треки и точка входа БПЛА, детекция взрыва, два взаимно проверяющих watchdog (Alpha и Beta) с 5-кратной сверкой источников.</p>
+  <div class="card">
+    <h2 style="margin-top:0">Скачать APK</h2>
+    <p>Загрузка последней версии через GitHub Releases API. Токен не требуется для публичных релизов.</p>
+    <button id="check">Проверить обновления</button>
+    <div id="meta"></div>
+    <div id="actions" style="margin-top:14px;display:none;gap:10px;flex-wrap:wrap"></div>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Установка</h2>
+    <ol>
+      <li>Нажмите «Скачать APK» и сохраните <code>AirAlertMap-debug.apk</code>.</li>
+      <li>Откройте файл в «Загрузках».</li>
+      <li>Разрешите «Установку из неизвестных источников» для браузера или файлового менеджера.</li>
+      <li>Запустите AirAlertMap и укажите HTTPS-адрес вашего сервера. Адрес сохраняется на устройстве.</li>
+    </ol>
+  </div>
+  <div class="card warn">
+    <strong>Дисклеймер.</strong> Приложение — неофициальный агрегатор открытых источников. Оно не заменяет сообщения МЧС, региональных властей и официальные системы оповещения. Достоверность Telegram-каналов не гарантируется: статус «подтверждено» присваивается только при согласии минимум двух независимых источников. При реальной угрозе следуйте инструкциям официальных служб.
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Документация</h2>
+    <p>
+      <a class="btn secondary" href="../README.md">README</a>
+      <a class="btn secondary" href="GITHUB_TOKEN_DOWNLOAD.md">Скачивание через GitHub Token</a>
+      <a class="btn secondary" href="LIMITATIONS.md">Ограничения</a>
+    </p>
+  </div>
+</main>
+<script>
+const owner = location.pathname.split('/')[1];
+const repo = location.pathname.split('/')[2];
+const current = '2.0.0';
+document.getElementById('check').addEventListener('click', async () => {
+  const meta = document.getElementById('meta');
+  meta.textContent = 'Запрашиваем GitHub…';
+  try {
+    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) { meta.textContent = r.status === 404 ? 'Релиз не найден. Создайте тег v* и дождитесь окончания сборки.' : `GitHub вернул ${r.status}`; return; }
+    const data = await r.json();
+    const apk = (data.assets || []).find(a => a.name.endsWith('.apk'));
+    const tag = (data.tag_name || '').replace(/^v/, '').split('.').map(Number);
+    const cur = current.split('.').map(Number);
+    const newer = tag[0] > cur[0] || (tag[0] === cur[0] && (tag[1] > cur[1] || (tag[1] === cur[1] && tag[2] > cur[2])));
+    meta.innerHTML = `<strong>${data.tag_name}</strong> · ${data.published_at ? data.published_at.slice(0, 10) : ''}<br>${newer ? 'Доступна новая версия' : 'У вас последняя версия'}${apk ? ` · ${(apk.size / 1048576).toFixed(1)} МБ` : ''}`;
+    const actions = document.getElementById('actions');
+    actions.style.display = 'flex';
+    actions.innerHTML = apk ? `<a class="btn" href="${apk.browser_download_url}" download>Скачать APK</a>` : '' + `<a class="btn secondary" href="${data.html_url}" target="_blank">Страница релиза</a>`;
+  } catch { meta.textContent = 'Нет соединения с GitHub.'; }
+});
+</script>
+</body>
+</html>
